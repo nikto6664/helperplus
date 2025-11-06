@@ -170,7 +170,14 @@ def logout():
 @app.route("/me", methods=["GET", "POST"])
 @login_required
 def my_profile():
-    return "my profile"
+    user = current_user
+    if request.method == 'POST':
+        user=db.session.query(User).filter(User.id==current_user.id).first()
+        user.fullname = request.form.get('fullname')
+        user.nickname = request.form.get('nickname')
+        user.address = request.form.get('address')
+        db.session.commit()
+    return render_template('profile.html', user=user)
 
 @app.route("/my-donates", methods=["GET"])
 @login_required
